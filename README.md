@@ -12,4 +12,9 @@ Docker has a very large sparse file in /var/lib/docker. There are two problems f
 
 ### Installing vsftpd on Live antiX
 
-"apt install vsftpd" does not work because it has a dependency on SysV. However, since vsftpd can run in standalone mode the integration with SysV is unneccessary. **install-vsftpd** is a quick hack to unpack vsftpd.deb and manually configure vsftpd to run in standalone mode. 
+"apt install vsftpd" does not work because it has a dependency on SysV. However, since vsftpd can run in standalone mode the integration with SysV is unneccessary. **install-vsftpd** is a quick hack to unpack vsftpd.deb and manually configure vsftpd to run in standalone mode.
+
+### check-disk
+
+**check-disk** runs dmesg, extracts the disk I/O error messages, finds the partitions that contain the bad blocks and runs "e2fsck -cc" on those partitions.
+
