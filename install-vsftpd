@@ -1,0 +1,14 @@
+#!/bin/bash
+# apt install vsftpd doesn't work on antiX because vsftpd has a dependency on SysV; This is a quick hack to get vsftpd to run in standalone mode.
+# Use 'apt-get download vsftpd' to download the .deb file then use 'dpkg --unpack' to unpack the .deb file.
+dpkg --unpack vsftpd_3.0.3-13+b2_amd64.deb
+# Now manually configure vsftpd to run in standalone mode.
+mv /etc/ftpusers.dpkg-new /etc/ftpusers
+mv /etc/vsftpd.conf.dpkg-new /etc/vsftpd.conf
+# The default vsftpd.conf disables file uploads. This will enable file uploads.
+php -r "file_put_contents('/etc/vsftpd.conf', str_replace('#write_enable=NO', '#write_enable=YES', file_get_contents('/etc/vsftpd.conf')));"
+# The directory /var/run/vsftpd/empty musts exists for vsftpd to run correctly.
+mkdir /var/run/vsftpd
+mkdir /var/run/vsftpd/empty
+# Start vsftpd
+vsftpd /etc/vsftpd.conf -owrite_enable=YES &
