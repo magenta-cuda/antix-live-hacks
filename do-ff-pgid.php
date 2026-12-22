@@ -1,5 +1,13 @@
 #!/usr/bin/env php
 <?php
+# List the Firefox process group
+# You can overide the default option list and convert time from hh:mm:ss to seconds by specifying -c
+# ./do-ff-pgid.php
+# ./do-ff-pgid.php -c
+# ./do-ff-pgid.php pid,ppid,comm
+# ./do-ff-pgid.php -c pid,ppid,time,comm
+# ./do-ff-pgid.php pid,ppid,time,comm -c
+
 $options = 'pid,ppid,pgid,time,comm';
 $convert_time_enabled = false;
 foreach ($argv as $i => $v) {
@@ -25,7 +33,7 @@ $h = popen("ps --pid {$pids} -o {$options}", 'r');
 echo $convert_time_enabled
     ? preg_replace_callback('#\s(\d\d):(\d\d):(\d\d)\s#',
         function($m) {
-            return sprintf('%9d ', $m[1]*3600 + $m[2]*60 + $m[3]);
+            return sprintf('%8ds ', $m[1]*3600 + $m[2]*60 + $m[3]);
         },
         fread($h, 8192))
     : fread($h, 65536);
