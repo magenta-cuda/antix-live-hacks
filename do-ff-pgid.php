@@ -40,7 +40,7 @@ $h = popen("ps --pid {$pids} -o {$options}", 'r');
 $b = $convert_time_enabled
     ? preg_replace_callback('#\s(\d\d):(\d\d):(\d\d)\s#',
         function($m) {
-            return sprintf('%8ds ', $m[1]*3600 + $m[2]*60 + $m[3]);
+            return sprintf('%8ds%1s', $m[1]*3600 + $m[2]*60 + $m[3], $m[0][strlen($m[0]) - 1]);
         },
         fread($h, 65536))
     : fread($h, 65536);
