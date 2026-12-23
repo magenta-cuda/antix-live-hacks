@@ -59,7 +59,7 @@ if ($convert_number_enabled) {
                 $n = substr($l, $off, $width);
                 $n = is_numeric($n) ? floatval($n) : $n;
                 $n = is_float($n) ? number_format($n) . 'K' : $n;
-                $n = substr('                ', 0, $width - strlen($n)) . $n;
+                $n = str_pad($n, $width, ' ', STR_PAD_LEFT);
                 $l = substr_replace($l, $n, $off, $width);
             }
         }
