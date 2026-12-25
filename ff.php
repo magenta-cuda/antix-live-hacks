@@ -10,27 +10,41 @@
 # ff '...'              - '...' is the value of the -name parameter of the find command
 # ffr '...'             - ask to rm file after loading into firefox
 # ff '...' -i           - trailing -i option skips firefox and goes straight to rm
+# ff '...' '...' ...    - accept multiple names
+# ff -                  - get names from STDIN, see ts.php
 #
 # To simplify searches on screenshot time stamps:
 #     name values like '12-34-56' are mapped into '*12-34-56*'
 #     name values like '123456' are mapped into '*12-34-56*'
 
-$name = $argv[1];
-if (preg_match('#\d\d-\d\d-\d\d#', $name) === 1) {
-    $name = "*{$name}*";
-}
-if (preg_match('#(\d\d)(\d\d)(\d\d)#', $name, $m) === 1) {
-    $name = "*{$m[1]}-{$m[2]}-{$m[3]}*";
-}
-$ignore_ff = $argc > 2 && $argv[2] === '-i';
+$limit = 4;
+$sleep = 8;
 $firefox = '/usr/bin/firefox';
-$rm ='/usr/bin/rm';
+$rm = '/usr/bin/rm';
+# $exec = '-ok';
+$exec = '-exec';
 $cwd = getcwd();
-if (!$ignore_ff) {
-    $cmd = "/usr/bin/find -L {$cwd} -type f -name '{$name}' -ok {$firefox} '{}' \;";
-    system($cmd, $ret);
-}
-if ($ignore_ff || ($ret === 0 && substr_compare(basename($argv[0], '.php'), 'ffr', 0, 3) === 0)) {
-    $cmd = "/usr/bin/find -L {$cwd} \( -type f -o -type d \) -name '{$name}' -ok {$rm} -r '{}' \;";
-    system($cmd);
+$ignore_ff = $argv[$argc - 1] === '-i';
+$names = $argv[1] !== '-' ? array_slice($argv, 1, ($ignore_ff ? -1 : count($argv) -1)) : explode(' ', trim(fgets(STDIN)));
+$count = 0;
+foreach ($names as $name) {
+    if ($count > 0 && $count % $limit === 0) {
+        echo "{$count} done, sleeping for {$sleep} seconds, CTRL-C to stop.\n";
+        sleep($sleep);
+    }
+    if (preg_match('#\d\d-\d\d-\d\d#', $name) === 1) {
+        $name = "*{$name}*";
+    }
+    if (preg_match('#(\d\d)(\d\d)(\d\d)#', $name, $m) === 1) {
+        $name = "*{$m[1]}-{$m[2]}-{$m[3]}*";
+    }
+    if (!$ignore_ff) {
+        $cmd = "/usr/bin/find -L {$cwd} -type f -name '{$name}' {$exec} {$firefox} '{}' \;";
+        system($cmd, $ret);
+    }
+    if ($ignore_ff || ($ret === 0 && substr_compare(basename($argv[0], '.php'), 'ffr', 0, 3) === 0)) {
+        $cmd = "/usr/bin/find -L {$cwd} \( -type f -o -type d \) -name '{$name}' -ok {$rm} -r '{}' \;";
+        system($cmd);
+    }
+    ++$count;
 }
