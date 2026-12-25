@@ -25,12 +25,20 @@ $rm = '/usr/bin/rm';
 $exec = '-exec';
 $cwd = getcwd();
 $ignore_ff = $argv[$argc - 1] === '-i';
-$names = $argv[1] !== '-' ? array_slice($argv, 1, ($ignore_ff ? -1 : count($argv) -1)) : explode(' ', trim(fgets(STDIN)));
+$names = !($use_pipe = $argv[1] === '-') ? array_slice($argv, 1, ($ignore_ff ? -1 : count($argv) -1)) : explode(' ', trim(fgets(STDIN)));
+$tty = (!$ignore_ff && $use_pipe) ? fopen('/dev/tty', 'r') : false;
 $count = 0;
 foreach ($names as $name) {
-    if ($count > 0 && $count % $limit === 0) {
-        echo "{$count} done, sleeping for {$sleep} seconds, CTRL-C to stop.\n";
-        sleep($sleep);
+    if (!$ignore_ff && $count > 0 && $count % $limit === 0) {
+        if ($tty) {
+            echo "{$count} done, continue? (y or n) > ";
+            if (fgetc($tty) !== 'y') {
+                break;
+            }
+        } else {
+            echo "{$count} done, sleeping for {$sleep} seconds, CTRL-C to stop.\n";
+            sleep($sleep);
+        }
     }
     if (preg_match('#\d\d-\d\d-\d\d#', $name) === 1) {
         $name = "*{$name}*";
