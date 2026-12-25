@@ -1,6 +1,8 @@
 #!/usr/bin/env php
 <?php
 # find a file, execute firefox on the found file and ask if you want to remove it.
+# This utility has features to simplify the viewing/removal of screenshot files in Firefox's download directory.
+#
 # chmod a+x ff.php      - make executable for convenience
 # mv -i ff.php ff       - executable doesn't need the .php suffix
 # ln -s ff ffr          - ffr version ask if you want to remove the file
@@ -8,16 +10,27 @@
 # ff '...'              - '...' is the value of the -name parameter of the find command
 # ffr '...'             - ask to rm file after loading into firefox
 # ff '...' -i           - trailing -i option skips firefox and goes straight to rm
+#
+# To simplify searches on screenshot time stamps:
+#     name values like '12-34-56' are mapped into '*12-34-56*'
+#     name values like '123456' are mapped into '*12-34-56*'
 
+$name = $argv[1];
+if (preg_match('#\d\d-\d\d-\d\d#', $name) === 1) {
+    $name = "*{$name}*";
+}
+if (preg_match('#(\d\d)(\d\d)(\d\d)#', $name, $m) === 1) {
+    $name = "*{$m[1]}-{$m[2]}-{$m[3]}*";
+}
 $ignore_ff = $argc > 2 && $argv[2] === '-i';
 $firefox = '/usr/bin/firefox';
 $rm ='/usr/bin/rm';
 $cwd = getcwd();
 if (!$ignore_ff) {
-    $cmd = "/usr/bin/find -L {$cwd} -type f -name '{$argv[1]}' -ok {$firefox} '{}' \;";
+    $cmd = "/usr/bin/find -L {$cwd} -type f -name '{$name}' -ok {$firefox} '{}' \;";
     system($cmd, $ret);
 }
 if ($ignore_ff || ($ret === 0 && substr_compare(basename($argv[0], '.php'), 'ffr', 0, 3) === 0)) {
-    $cmd = "/usr/bin/find -L {$cwd} \( -type f -o -type d \) -name '{$argv[1]}' -ok {$rm} -r '{}' \;";
+    $cmd = "/usr/bin/find -L {$cwd} \( -type f -o -type d \) -name '{$name}' -ok {$rm} -r '{}' \;";
     system($cmd);
 }
