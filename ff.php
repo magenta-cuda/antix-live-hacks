@@ -29,10 +29,11 @@ $names = !($use_pipe = $argv[1] === '-') ? array_slice($argv, 1, ($ignore_ff ? -
 $tty = (!$ignore_ff && $use_pipe) ? fopen('/dev/tty', 'r') : false;
 $count = 0;
 foreach ($names as $name) {
-    if (!$ignore_ff && $count > 0 && $count % $limit === 0) {
-        if ($tty) {
+    if ($use_pipe && !$ignore_ff && $count > 0 && $count % $limit === 0) {
+        if ($tty !== false) {
             echo "{$count} done, continue? (y or n) > ";
-            if (fgetc($tty) !== 'y') {
+            if (trim(fgets($tty)) !== 'y') {
+                echo "Aborting\n";
                 break;
             }
         } else {
